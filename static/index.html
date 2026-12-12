@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badi Mitra – Teacher desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wdth,wght@75..125,300..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --board: #3A1B4A;        /* plum */
+    --board-deep: #24122F;
+    --chalk: #FFF6E6;        /* cream */
+    --chalk-dim: #D9C3D6;
+    --paper: #FFFAF3;
+    --ink: #2A1638;
+    --ink-soft: #6E5A78;
+    --rule: #EADCE6;
+    --margin-red: #C2306E;   /* celosia magenta: margin line, escalations */
+    --marigold: #F2A20C;
+    --tangedu: #FFD447;
+    --end-red: #D7263D;
+    --radius: 6px;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 18px; }
+  body {
+    margin: 0;
+    font-family: "Anek Telugu", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.4;
+  }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--marigold); outline-offset: 2px; }
+
+  /* Blackboard */
+  .board {
+    background:
+      radial-gradient(40rem 20rem at 0% 120%, rgba(194,48,110,.45), transparent 60%),
+      radial-gradient(36rem 18rem at 100% -20%, rgba(242,162,12,.25), transparent 60%),
+      linear-gradient(170deg, var(--board) 0%, #2A1240 60%, #4A1846 100%);
+    color: var(--chalk);
+    padding: 1.4rem 2rem 1.6rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem 2rem;
+    align-items: end;
+    border-bottom: 8px solid transparent;
+    border-image: linear-gradient(90deg, var(--celosia, #C2306E), var(--marigold) 50%, var(--tangedu)) 1;
+  }
+  .wordmark { margin: 0; line-height: .9; }
+  .wordmark .te {
+    display: block;
+    font-size: clamp(3rem, 7vw, 5.2rem);
+    font-weight: 700;
+    font-stretch: 112%;
+    letter-spacing: -.01em;
+    color: var(--tangedu);
+  }
+  .wordmark .en { display: block; margin-top: .5rem; font-size: 1.05rem; font-weight: 500; color: var(--chalk-dim); }
+  .board-side { display: grid; justify-items: end; gap: .8rem; }
+  .today { color: var(--chalk-dim); font-size: .95rem; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: .5em;
+    border-radius: var(--radius);
+    padding: .55em 1em .45em;
+    font-weight: 600;
+    border: 2px solid transparent;
+    white-space: nowrap;
+  }
+  .btn svg { width: 1.1em; height: 1.1em; flex: none; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .btn-chalk { background: var(--chalk); color: var(--board); }
+  .btn-chalk:hover:not([disabled]) { background: #fff; }
+  .btn-ink { background: var(--ink); color: var(--paper); }
+  .btn-ink:hover:not([disabled]) { background: #4A2560; }
+  .btn-line { background: transparent; color: var(--ink); border-color: var(--rule); }
+  .btn-line:hover:not([disabled]) { border-color: var(--ink-soft); }
+
+  /* Live call strip, chalk-written on the board */
+  .live {
+    grid-column: 1 / -1;
+    display: none;
+    align-items: center;
+    gap: 1rem;
+    padding: .7rem 1rem;
+    border: 2px dashed rgba(255,214,71,.45);
+    border-radius: var(--radius);
+    font-size: 1.15rem;
+  }
+  .live.on { display: flex; }
+  .dot { width: .8rem; height: .8rem; border-radius: 50%; background: var(--marigold); flex: none; }
+  .live.speaking .dot { animation: pulse 1s ease-in-out infinite; }
+  .live .who { font-weight: 600; }
+  .live .mode { color: var(--chalk-dim); }
+  .live .btn { margin-left: auto; background: var(--end-red); color: #fff; }
+  @keyframes pulse { 50% { transform: scale(1.5); opacity: .6; } }
+
+  /* Desk */
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 2.5rem;
+    padding: 2rem;
+    max-width: 1500px;
+    margin: 0 auto;
+  }
+  h2 { font-size: 1.6rem; font-weight: 700; margin: 0 0 .2rem; font-stretch: 105%; }
+  .sub { color: var(--ink-soft); margin: 0 0 1rem; font-size: .95rem; }
+  section + section { margin-top: 2.5rem; }
+
+  /* Register: ruled rows with a red margin line, like the paper book */
+  .register { border-top: 2px solid var(--ink); }
+  .class-head {
+    font-weight: 700; font-size: 1.05rem;
+    padding: .9rem 0 .3rem 3.2rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+    gap: .8rem;
+    align-items: center;
+    padding: .6rem 0;
+    border-bottom: 1px solid var(--rule);
+    position: relative;
+  }
+  .row::before { /* the register's margin line */
+    content: ""; position: absolute; left: 2.8rem; top: 0; bottom: 0;
+    border-left: 2px solid rgba(194,48,110,.35);
+  }
+  .roll { color: var(--ink-soft); font-size: .9rem; text-align: right; }
+  .name { font-weight: 600; font-size: 1.1rem; padding-left: .6rem; }
+  .name small { display: block; font-weight: 400; font-size: .88rem; color: var(--ink-soft); }
+  .mark-a {
+    display: inline-grid; place-items: center;
+    width: 1.5rem; height: 1.5rem; margin-left: .4rem;
+    border: 2px solid var(--margin-red); border-radius: 50%;
+    color: var(--margin-red); font-weight: 700; font-size: .85rem; line-height: 1;
+    vertical-align: .15em;
+  }
+  .actions { display: flex; gap: .5rem; }
+
+  .reg-head { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+  .tag-new {
+    display: inline-block; margin-left: .4rem; vertical-align: .15em;
+    background: var(--marigold); color: var(--ink);
+    padding: .1em .5em 0; border-radius: 4px; font-size: .8rem; font-weight: 700;
+  }
+  .btn-gold { background: var(--marigold); color: var(--ink); }
+  .btn-gold:hover:not([disabled]) { background: var(--tangedu); }
+  .side { position: sticky; top: 1rem; align-self: start; max-height: calc(100vh - 2rem); overflow-y: auto; }
+
+  /* Add-student form */
+  dialog {
+    border: none; border-radius: var(--radius); padding: 0;
+    width: min(92vw, 30rem); color: var(--ink); background: var(--paper);
+    box-shadow: 0 20px 60px rgba(42,22,56,.35);
+  }
+  dialog::backdrop { background: rgba(36,18,47,.6); }
+  dialog form { padding: 1.5rem 1.6rem 1.4rem; display: grid; gap: .9rem; }
+  dialog h2 { margin-bottom: 0; }
+  .field { display: grid; gap: .25rem; }
+  .field label { font-weight: 600; }
+  .field small { color: var(--ink-soft); font-size: .88rem; }
+  .field { min-width: 0; align-content: start; }
+  .field input {
+    width: 100%; min-width: 0; box-sizing: border-box;
+    font: inherit; font-size: 1.05rem; padding: .5em .7em .4em;
+    border: 2px solid var(--rule); border-radius: var(--radius); background: #fff; color: var(--ink);
+  }
+  .field input:focus-visible { outline: 3px solid var(--marigold); outline-offset: 1px; border-color: var(--ink); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+  .form-error { color: var(--margin-red); font-weight: 600; min-height: 1.2em; margin: 0; }
+  .form-actions { display: flex; gap: .6rem; justify-content: end; }
+
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Announcements */
+  .notice-form { display: grid; gap: .5rem; margin-bottom: .4rem; }
+  .notice-form textarea {
+    width: 100%; box-sizing: border-box; resize: vertical; min-height: 4.2em;
+    font: inherit; font-size: 1rem; padding: .55em .7em .45em;
+    border: 2px solid var(--rule); border-radius: var(--radius); background: #fff; color: var(--ink);
+  }
+  .notice-form textarea:focus-visible { outline: 3px solid var(--marigold); outline-offset: 1px; border-color: var(--ink); }
+  .notice-actions { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+  .notice-form small { color: var(--ink-soft); }
+  .entry .remove {
+    font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer;
+    background: none; border: none; color: var(--margin-red); padding: .2em 0; text-decoration: underline;
+    grid-column: 1 / -1; justify-self: start;
+  }
+
+  /* Log + inbox */
+  .log { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+  .entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .15rem 1rem;
+    padding: .8rem 0 .8rem 1rem;
+    border-bottom: 1px solid var(--rule);
+    border-left: 5px solid transparent;
+  }
+  .entry .who { font-weight: 600; font-size: 1.1rem; }
+  .entry .who small { font-weight: 400; color: var(--ink-soft); font-size: .9rem; }
+  .entry time { color: var(--ink-soft); font-size: .9rem; }
+  .entry p { grid-column: 1 / -1; margin: 0; font-size: 1.05rem; }
+  .entry .back { color: var(--ink-soft); }
+  .entry.escalate { border-left-color: var(--margin-red); background: #FCEEF4; }
+  .flag {
+    grid-column: 1 / -1; justify-self: start; margin-top: .3rem;
+    color: #fff; background: var(--margin-red);
+    padding: .15em .6em .05em; border-radius: 4px; font-weight: 600; font-size: .9rem;
+  }
+  .entry.fresh { animation: arrive 2.4s ease-out; }
+  @keyframes arrive { 0% { background: rgba(242,162,12,.4); } 100% { background: transparent; } }
+  .entry.escalate.fresh { animation-name: arrive-red; }
+  @keyframes arrive-red { 0% { background: rgba(242,162,12,.4); } 100% { background: #FCEEF4; } }
+  .empty { color: var(--ink-soft); padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%);
+    background: var(--ink); color: var(--paper);
+    padding: .8rem 1.2rem .7rem; border-radius: var(--radius);
+    font-size: 1.05rem; max-width: min(90vw, 40rem);
+    box-shadow: 0 8px 30px rgba(42,22,56,.25);
+    display: none;
+  }
+  .toast.on { display: block; }
+  .toast.error { background: var(--margin-red); }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; padding: 1.2rem; }
+    .board { grid-template-columns: 1fr; padding: 1.2rem; }
+    .board-side { justify-items: start; }
+    .row { grid-template-columns: 2.4rem minmax(0, 1fr); }
+    .actions { grid-column: 2; padding-left: .6rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .entry.fresh, .live.speaking .dot { animation: none; }
+  }
+</style>
+</head>
+<body>
+<header class="board">
+  <h1 class="wordmark">
+    <span class="te" lang="te">బడి మిత్ర</span>
+    <span class="en">Badi Mitra, the school's voice helpline for parents</span>
+  </h1>
+  <div class="board-side">
+    <span class="today" id="today"></span>
+    <button class="btn btn-chalk" id="helpline">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg>
+      Call the helpline as a parent
+    </button>
+  </div>
+  <div class="live" id="live" role="status" aria-live="polite">
+    <span class="dot"></span>
+    <span class="who" id="live-who"></span>
+    <span class="mode" id="live-mode"></span>
+    <button class="btn" id="hangup">End call</button>
+  </div>
+</header>
+
+<main>
+  <section aria-labelledby="register-h">
+    <div class="reg-head">
+      <div>
+        <h2 id="register-h">Class register</h2>
+        <p class="sub" id="register-sub">Mark a child absent by calling their parent. The answer appears on the right.</p>
+      </div>
+      <button class="btn btn-ink" id="add-open">Add a student</button>
+    </div>
+    <div class="register" id="register"></div>
+  </section>
+
+  <div class="side">
+    <section aria-labelledby="notices-h">
+      <h2 id="notices-h">Announcements</h2>
+      <p class="sub">The helpline tells every parent these after they sign in, then carries on with their call.</p>
+      <form class="notice-form" id="notice-form">
+        <label for="notice-text" class="visually-hidden">New announcement</label>
+        <textarea id="notice-text" maxlength="300" required
+          placeholder="e.g. Parent-teacher meeting on Saturday at 10 am in the school hall."></textarea>
+        <div class="notice-actions">
+          <small id="notice-count">0 / 300</small>
+          <button class="btn btn-ink" type="submit">Post announcement</button>
+        </div>
+      </form>
+      <ul class="log" id="notices"></ul>
+    </section>
+    <section aria-labelledby="absences-h">
+      <h2 id="absences-h">Absence calls</h2>
+      <p class="sub">What parents said, newest first. Red rows need a call back from the teacher.</p>
+      <ul class="log" id="absences"></ul>
+    </section>
+    <section aria-labelledby="messages-h">
+      <h2 id="messages-h">Messages from parents</h2>
+      <p class="sub">Left on the helpline for the class teacher.</p>
+      <ul class="log" id="messages"></ul>
+    </section>
+  </div>
+</main>
+
+<dialog id="add-dialog" aria-labelledby="add-h">
+  <form id="add-form" novalidate>
+    <h2 id="add-h">Add a student</h2>
+    <p class="sub">You choose the ID and PIN. After adding, call the parent to tell them both.</p>
+    <div class="pair">
+      <div class="field">
+        <label for="f-id">Student ID</label>
+        <input id="f-id" name="student_id" inputmode="numeric" pattern="\d{3,6}" maxlength="6" required>
+      </div>
+      <div class="field">
+        <label for="f-pin">PIN</label>
+        <input id="f-pin" name="pin" inputmode="numeric" pattern="\d{4}" maxlength="4" required autocomplete="off">
+        <small>4 digits</small>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-name">Child's name</label>
+      <input id="f-name" name="name" maxlength="60" required>
+    </div>
+    <div class="field">
+      <label for="f-parent">Parent's name</label>
+      <input id="f-parent" name="parent_name" maxlength="60" required>
+    </div>
+    <div class="field">
+      <label for="f-phone">Parent's mobile</label>
+      <input id="f-phone" name="parent_phone" type="tel" inputmode="tel" maxlength="15" required placeholder="10-digit number">
+    </div>
+    <p class="form-error" id="add-error" role="alert"></p>
+    <div class="form-actions">
+      <button type="button" class="btn btn-line" id="add-cancel">Cancel</button>
+      <button type="submit" class="btn btn-ink">Add student</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="alert"></div>
+
+<script type="module">
+import { Conversation } from "https://esm.sh/@elevenlabs/client@1.42.0";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clock = ts => new Date(ts.replace(" ", "T") + "Z").toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+const ICON_LAPTOP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1"/><path d="M2 19h20"/></svg>';
+
+$("today").textContent = new Date().toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+// Toast
+let toastTimer;
+function toast(text, error = false, ms = 6000) {
+  const t = $("toast");
+  t.textContent = text;
+  t.className = "toast on" + (error ? " error" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (t.className = "toast"), ms);
+}
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.detail || `HTTP ${r.status}`);
+  return body;
+}
+
+// Browser voice session (laptop mic). One at a time.
+let convo = null;
+function setLive(who, mode) {
+  $("live").classList.toggle("on", !!who);
+  $("live").classList.toggle("speaking", mode === "Agent speaking");
+  $("live-who").textContent = who || "";
+  $("live-mode").textContent = mode || "";
+  document.querySelectorAll("[data-browser], [data-welcome-browser], #helpline").forEach(b => (b.disabled = !!who));
+}
+
+async function startBrowser(which, label, dynamicVariables) {
+  if (convo) return;
+  setLive(label, "Connecting…");
+  try {
+    await navigator.mediaDevices.getUserMedia({ audio: true });
+    const { signed_url } = await api(`/api/token/${which}`);
+    convo = await Conversation.startSession({
+      signedUrl: signed_url,
+      connectionType: "websocket",
+      dynamicVariables,
+      onModeChange: m => setLive(label, (m?.mode ?? m) === "speaking" ? "Agent speaking" : "Listening"),
+      onDisconnect: () => { convo = null; setLive(null); },
+      onError: e => toast(`Call problem: ${e?.message || e}`, true),
+    });
+  } catch (e) {
+    convo = null;
+    setLive(null);
+    toast(e?.name === "NotAllowedError"
+      ? "Microphone is blocked. Allow it in the browser's address bar, then try again."
+      : `Couldn't start the call: ${e.message || e}`, true);
+  }
+}
+$("hangup").onclick = () => convo?.endSession();
+$("helpline").onclick = () => startBrowser("inbound", "Parent helpline", {});
+
+// Phone call through Twilio
+async function callPhone(s, btn, kind, ringing) {
+  btn.disabled = true;
+  try {
+    await api(`/call/${kind}/${s.student_id}`, { method: "POST" });
+    toast(ringing);
+    poll();
+  } catch (e) {
+    toast(`Call to ${s.parent_name} didn't start: ${e.message}`, true, 10000);
+  } finally {
+    setTimeout(() => (btn.disabled = false), 4000);
+  }
+}
+
+// Rendering
+let students = [];
+const seen = { absences: null, messages: null };
+
+function renderRegister(list) {
+  const key = JSON.stringify(list);
+  if (key === renderRegister.last) return;  // keep focus/buttons stable between polls
+  renderRegister.last = key;
+  let html = "", cls = null;
+  for (const s of list) {
+    if (s.class !== cls) { cls = s.class; html += `<div class="class-head">Class ${esc(cls)}</div>`; }
+    html += `<div class="row">
+      <span class="roll">${esc(s.student_id)}</span>
+      <span class="name">${esc(s.name)}${s.absent_today ? '<span class="mark-a" title="Absent today">A</span>' : ""}${s.welcomed ? "" : '<span class="tag-new">New</span>'}
+        <small>Parent: ${esc(s.parent_name)}${s.welcomed ? "" : ", hasn't heard their ID and PIN yet"}</small></span>
+      <span class="actions">${s.welcomed ? `
+        <button class="btn btn-ink" data-phone="${esc(s.student_id)}">${ICON_PHONE} Call parent</button>
+        <button class="btn btn-line" data-browser="${esc(s.student_id)}" title="Talk through this laptop instead of a phone"${convo ? " disabled" : ""}>${ICON_LAPTOP} On laptop</button>` : `
+        <button class="btn btn-gold" data-welcome-phone="${esc(s.student_id)}">${ICON_PHONE} Share ID &amp; PIN</button>
+        <button class="btn btn-line" data-welcome-browser="${esc(s.student_id)}" title="Talk through this laptop instead of a phone"${convo ? " disabled" : ""}>${ICON_LAPTOP} On laptop</button>`}
+      </span>
+    </div>`;
+  }
+  $("register").innerHTML = html;
+}
+
+$("register").addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  const s = students.find(x => x.student_id === (d.phone || d.browser || d.welcomePhone || d.welcomeBrowser));
+  if (!s) return;
+  if (d.phone) callPhone(s, b, "absence", `Ringing ${s.parent_name}'s phone about ${s.name}.`);
+  else if (d.welcomePhone) callPhone(s, b, "welcome", `Ringing ${s.parent_name} to share ${s.name}'s ID and PIN.`);
+  else if (d.browser) startBrowser("absence", `Absence call to ${s.parent_name} about ${s.name}`, {
+    student_id: s.student_id, student_name: s.name, parent_name: s.parent_name, class: s.class,
+  });
+  else {
+    try {
+      const vars = await api(`/api/welcome/${s.student_id}`, { method: "POST" });
+      startBrowser("welcome", `Sharing ID and PIN with ${s.parent_name}`, vars);
+    } catch (err) { toast(`Couldn't start the call: ${err.message}`, true); }
+  }
+});
+
+function renderLog(el, kind, rows, entryHtml, emptyText) {
+  const prev = seen[kind];
+  seen[kind] = new Set(rows.map(r => r.id));
+  const html = rows.length
+    ? rows.map(r => entryHtml(r, prev && !prev.has(r.id) ? " fresh" : "")).join("")
+    : `<li class="empty">${emptyText}</li>`;
+  if (!html.includes(" fresh") && html.replace(/ fresh/g, "") === el.dataset.last) return;  // unchanged: let animations finish
+  el.dataset.last = html.replace(/ fresh/g, "");
+  el.innerHTML = html;
+}
+
+const absenceHtml = (r, fresh) => `<li class="entry${r.escalate ? " escalate" : ""}${fresh}">
+  <span class="who">${esc(r.name)} <small>Class ${esc(r.class)}, parent ${esc(r.parent_name)}</small></span>
+  <time>${clock(r.created_at)}</time>
+  <p>${esc(r.reason)}${r.expected_return ? ` <span class="back">Back: ${esc(r.expected_return)}</span>` : ""}</p>
+  ${r.escalate ? '<span class="flag">Teacher to call back</span>' : ""}
+</li>`;
+
+const messageHtml = (r, fresh) => `<li class="entry${fresh}">
+  <span class="who">${esc(r.parent_name)} <small>about ${esc(r.name)}, Class ${esc(r.class)}</small></span>
+  <time>${clock(r.created_at)}</time>
+  <p>${esc(r.message)}</p>
+</li>`;
+
+const noticeHtml = (r, fresh) => `<li class="entry${fresh}">
+  <span class="who">Announcement</span>
+  <time>${clock(r.created_at)}</time>
+  <p>${esc(r.text)}</p>
+  <button class="remove" data-remove-notice="${r.id}">Remove</button>
+</li>`;
+
+$("notice-text").addEventListener("input", e => ($("notice-count").textContent = `${e.target.value.length} / 300`));
+$("notice-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = $("notice-text").value.trim();
+  if (!text) { $("notice-text").focus(); return; }
+  try {
+    await api("/api/announcements", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    $("notice-text").value = "";
+    $("notice-count").textContent = "0 / 300";
+    toast("Announcement posted. Parents will hear it on their next call.");
+    poll();
+  } catch (err) { toast(`Couldn't post: ${err.message}`, true); }
+});
+$("notices").addEventListener("click", async e => {
+  const id = e.target.closest("[data-remove-notice]")?.dataset.removeNotice;
+  if (!id) return;
+  try {
+    await api(`/api/announcements/${id}`, { method: "DELETE" });
+    toast("Announcement removed. Parents won't hear it any more.");
+    poll();
+  } catch (err) { toast(`Couldn't remove: ${err.message}`, true); }
+});
+
+// Add a student
+let nextId = "";
+const dlg = $("add-dialog"), form = $("add-form");
+$("add-open").onclick = () => {
+  form.reset();
+  $("add-error").textContent = "";
+  $("f-id").value = nextId;
+  dlg.showModal();
+  $("f-pin").focus();
+};
+$("add-cancel").onclick = () => dlg.close();
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(form));
+  const bad = [...form.elements].find(el => el.willValidate && !el.checkValidity());
+  if (bad) {
+    $("add-error").textContent = `Check ${bad.labels[0].textContent.toLowerCase()}.`;
+    bad.focus();
+    return;
+  }
+  try {
+    await api("/api/students", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+    dlg.close();
+    toast(`Added ${data.name}. Press Share ID & PIN to tell ${data.parent_name}.`);
+    await poll();
+    document.querySelector(`[data-welcome-phone="${CSS.escape(data.student_id)}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+  } catch (err) {
+    $("add-error").textContent = err.message;
+  }
+});
+
+async function poll() {
+  try {
+    const st = await api("/api/state");
+    students = st.students;
+    nextId = st.next_id;
+    $("register-sub").textContent = `Class ${st.class}, ${students.length} students. Mark a child absent by calling their parent; the answer appears on the right.`;
+    renderRegister(students);
+    renderLog($("notices"), "notices", st.announcements, noticeHtml,
+      "No announcements. Post one and every parent who calls will hear it.");
+    renderLog($("absences"), "absences", st.absences, absenceHtml,
+      "No absence calls yet. Press Call parent next to a child who isn't in class.");
+    renderLog($("messages"), "messages", st.messages, messageHtml,
+      "No messages yet. Parents leave them by calling the helpline.");
+  } catch (e) {
+    toast(`Can't reach the school server: ${e.message}. Is the backend running?`, true, 3000);
+  }
+}
+poll();
+setInterval(poll, 2500);
+</script>
+</body>
+</html>

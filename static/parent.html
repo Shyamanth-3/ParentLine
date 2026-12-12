@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badi Mitra – Parent phone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wdth,wght@75..125,300..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #24122F;        /* page */
+    --plum: #3A1B4A;         /* phone screen */
+    --celosia: #C2306E;      /* gunugu magenta */
+    --marigold: #F2A20C;     /* banti */
+    --tangedu: #FFD447;      /* tangedu yellow */
+    --cream: #FFF6E6;
+    --cream-dim: #D9C3D6;
+    --leaf: #1FA463;
+    --red: #D7263D;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: "Anek Telugu", system-ui, sans-serif;
+    color: var(--cream);
+    background:
+      radial-gradient(60rem 40rem at 15% 110%, rgba(194,48,110,.35), transparent 60%),
+      radial-gradient(50rem 30rem at 95% -10%, rgba(242,162,12,.22), transparent 60%),
+      var(--night);
+    display: grid; place-items: center; padding: 2rem 1rem;
+  }
+  .stage { display: flex; gap: 3rem; align-items: center; flex-wrap: wrap; justify-content: center; }
+
+  /* The phone */
+  .phone {
+    width: 300px; height: 600px; padding: 14px;
+    background: #140A1A; border-radius: 44px;
+    box-shadow: 0 0 0 2px #4A2A5A, 0 30px 80px rgba(10,0,20,.6);
+  }
+  .screen {
+    height: 100%; border-radius: 32px; overflow: hidden;
+    background: linear-gradient(170deg, var(--plum) 0%, #2A1240 55%, #5A1A4E 100%);
+    display: grid; grid-template-rows: auto 1fr auto; padding: 2.4rem 1.4rem 2rem;
+    text-align: center;
+  }
+  .status { font-size: .95rem; color: var(--cream-dim); min-height: 1.4em; }
+  .caller { align-self: center; }
+  .avatar {
+    position: relative; width: 112px; height: 112px; margin: 0 auto 1.2rem;
+    border-radius: 50%; color: var(--plum);
+    background: radial-gradient(circle at 35% 30%, var(--tangedu), var(--marigold) 70%);
+    box-shadow: 0 0 0 6px rgba(194,48,110,.45), 0 0 0 12px rgba(242,162,12,.18);
+    display: grid; place-items: center; font-size: 2.6rem; font-weight: 700; line-height: 1;
+  }
+  .avatar::before, .avatar::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    border: 3px solid var(--celosia); opacity: 0;
+  }
+  .speaking .avatar::before { animation: ring 1.6s ease-out infinite; }
+  .speaking .avatar::after { animation: ring 1.6s ease-out .8s infinite; border-color: var(--tangedu); }
+  @keyframes ring { from { transform: scale(1); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .speaking .avatar::before, .speaking .avatar::after { animation: none; opacity: .9; transform: scale(1.15); }
+  }
+  .name { font-size: 2.1rem; font-weight: 700; line-height: 1.05; margin: 0; }
+  .name-en { color: var(--cream-dim); margin: .25rem 0 0; }
+  .timer { color: var(--tangedu); font-variant-numeric: tabular-nums; margin-top: 1rem; font-size: 1.1rem; min-height: 1.4em; }
+
+  .controls { display: flex; justify-content: center; gap: 2.2rem; }
+  .ctl { display: grid; justify-items: center; gap: .4rem; font-size: .85rem; color: var(--cream-dim); }
+  .round {
+    width: 68px; height: 68px; border-radius: 50%; border: none; cursor: pointer;
+    display: grid; place-items: center; color: #fff;
+  }
+  .round svg { width: 30px; height: 30px; }
+  .round:focus-visible { outline: 3px solid var(--tangedu); outline-offset: 3px; }
+  .round[disabled] { opacity: .5; cursor: default; }
+  .dial { background: var(--leaf); }
+  .hang { background: var(--red); }
+  .hang svg { transform: rotate(135deg); }
+  .mute { background: rgba(255,246,230,.16); }
+  .mute[aria-pressed="true"] { background: var(--cream); color: var(--plum); }
+  .in-call .idle-only, .idle .call-only { display: none; }
+
+  /* Demo notes beside the phone */
+  .notes { max-width: 22rem; }
+  .notes h1 { color: var(--tangedu); font-size: 2.4rem; margin: 0 0 .4rem; line-height: 1.1; }
+  .notes p { color: var(--cream-dim); margin: 0 0 1.2rem; line-height: 1.45; }
+  .error { color: #FFB4B4; min-height: 1.3em; margin-top: 1rem; font-size: .95rem; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="screen idle" id="screen">
+      <div class="status" id="status" aria-live="polite">Tap the green button to call</div>
+      <div class="caller">
+        <div class="avatar" aria-hidden="true">బ</div>
+        <p class="name" lang="te">బడి మిత్ర</p>
+        <p class="name-en">School helpline</p>
+        <div class="timer" id="timer"></div>
+      </div>
+      <div class="controls">
+        <div class="ctl idle-only">
+          <button class="round dial" id="dial" aria-label="Call the school helpline">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+          </button>
+          Call
+        </div>
+        <div class="ctl call-only">
+          <button class="round mute" id="mute" aria-pressed="false" aria-label="Mute microphone">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg>
+          </button>
+          <span id="mute-label">Mute</span>
+        </div>
+        <div class="ctl call-only">
+          <button class="round hang" id="hang" aria-label="End call">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+          </button>
+          End
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h1>Call as a parent</h1>
+    <p>This is the helpline a parent reaches from their phone. Speak in any language: Telugu, Hindi, English, Urdu, Tamil or Kannada.</p>
+    <p class="error" id="error" role="alert"></p>
+  </div>
+</div>
+
+<script type="module">
+import { Conversation } from "https://esm.sh/@elevenlabs/client@1.42.0";
+
+const $ = id => document.getElementById(id);
+let convo = null, started = 0, tick = null, muted = false;
+
+function show(state, status) {
+  $("screen").className = "screen " + (state === "idle" ? "idle" : "in-call") + (state === "speaking" ? " speaking" : "");
+  $("status").textContent = status;
+}
+
+function stop() {
+  convo = null;
+  clearInterval(tick);
+  $("timer").textContent = "";
+  muted = false;
+  $("mute").setAttribute("aria-pressed", "false");
+  $("mute-label").textContent = "Mute";
+  show("idle", "Call ended. Tap the green button to call again");
+  $("dial").disabled = false;
+}
+
+$("dial").onclick = async () => {
+  if (convo) return;
+  $("error").textContent = "";
+  $("dial").disabled = true;
+  show("calling", "Calling…");
+  try {
+    await navigator.mediaDevices.getUserMedia({ audio: true });
+    const r = await fetch("/api/token/inbound");
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(body.detail || `HTTP ${r.status}`);
+    convo = await Conversation.startSession({
+      signedUrl: body.signed_url,
+      connectionType: "websocket",
+      onConnect: () => {
+        started = Date.now();
+        tick = setInterval(() => {
+          const s = Math.floor((Date.now() - started) / 1000);
+          $("timer").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+        }, 500);
+      },
+      onModeChange: m => (m?.mode ?? m) === "speaking"
+        ? show("speaking", "Badi Mitra is speaking")
+        : show("listening", muted ? "You're muted" : "Listening…"),
+      onDisconnect: stop,
+      onError: e => ($("error").textContent = `Call problem: ${e?.message || e}`),
+    });
+  } catch (e) {
+    stop();
+    show("idle", "Tap the green button to call");
+    $("error").textContent = e?.name === "NotAllowedError"
+      ? "The microphone is blocked. Allow it from the browser's address bar, then call again."
+      : `Couldn't connect: ${e.message || e}. Is the school server running?`;
+  }
+};
+
+$("hang").onclick = () => convo?.endSession();
+
+$("mute").onclick = () => {
+  if (!convo) return;
+  muted = !muted;
+  convo.setMicMuted(muted);
+  $("mute").setAttribute("aria-pressed", String(muted));
+  $("mute-label").textContent = muted ? "Unmute" : "Mute";
+  if (!$("screen").classList.contains("speaking")) $("status").textContent = muted ? "You're muted" : "Listening…";
+};
+</script>
+</body>
+</html>
